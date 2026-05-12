@@ -173,7 +173,7 @@ class SectionRemove extends MarkerControlsSection {
         if (prop === dim) {
           //Single item into dim section and prop subsection
           //maybe use isness if we care about those
-          if (drilldownProps?.length) isness = d.isness[0]?.id || null;
+          if (drilldownProps?.length) isness = (d.isness?.[0]?.id) || this.model.data.filter.findOutIsnessUsingLimitedStructure({dim}) || null;
         } else {
           //Multiple items. EXAMPLE:
           //for primary dimension (dim="geo") add all counties (isness="is--county") of a state (prop="state" key="alabama")
