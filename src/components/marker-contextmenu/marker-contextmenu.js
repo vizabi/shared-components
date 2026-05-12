@@ -161,6 +161,10 @@ class MarkerContextmenu extends BaseComponent {
     });
   }
 
+  _transferSelectionOnFold({foldValue}) {
+    this._getSelectedFilter().set({[KEY]: foldValue});
+  }
+
   _fixAncestorNorOnFold({dim, foldProp, foldValue}) {
     const filter = this.model.data.filter;
     const isness = "is--" + foldProp;
@@ -279,6 +283,8 @@ class MarkerContextmenu extends BaseComponent {
         runInAction(() => {
           _this.model.data.filter.deleteUsingLimitedStructure({dim, isness: "is--" + prop, prop: foldProp, key: foldValue});
           _this.model.data.filter.addUsingLimitedStructure({dim, isness: "is--" + foldProp, prop: foldProp, key: foldValue});
+          // Always select the fold destination so the user gets a visual cue of where they landed.
+          _this._transferSelectionOnFold({foldValue});
         });
 
         // If folding back is blocked by an ancestor-level $nor (e.g. the fold is within a
