@@ -125,16 +125,18 @@ class MarkerContextmenu extends BaseComponent {
 
   _getExplodeProps(d) {
     const drilldownProps = this._getDrilldownProps();
+    const allowExplodeTo = this.ui.allowExplodeTo;
     const index = drilldownProps.indexOf(d.prop);
-    return index == -1 ? [] : drilldownProps.slice(index + 1).map(prop => {
-      return ({
-        [KEY]: d[KEY],
-        prop: d.prop,
-        explodeProp: prop,
-        explodePropName: this.model.data.source.getConcept(prop)?.name || prop
+    return index == -1 ? [] : drilldownProps.slice(index + 1)
+      .filter(prop => !allowExplodeTo || allowExplodeTo.includes(prop))
+      .map(prop => {
+        return ({
+          [KEY]: d[KEY],
+          prop: d.prop,
+          explodeProp: prop,
+          explodePropName: this.model.data.source.getConcept(prop)?.name || prop
+        });
       });
-    } 
-    );
   }
 
   _getSelectedFilter() {
@@ -159,6 +161,54 @@ class MarkerContextmenu extends BaseComponent {
     });
   }
 
+  _fixAncestorNorOnFold({dim, foldProp, foldValue}) {
+    const filter = this.model.data.filter;
+    const isness = "is--" + foldProp;
+    const norClauses = filter.config.dimensions?.[dim]?.$nor || [];
+    const candidateClauses = norClauses.filter(clause => {
+      if (!clause[isness]) return false;
+      const gateProp = Object.keys(clause).find(k => k !== isness && clause[k]?.$in);
+      return gateProp && gateProp !== dim; // ancestor-level gate (not reader-limited dim)
+    });
+
+    if (candidateClauses.length === 0) return;
+
+    const concept = this.model.data.source.concepts.get(dim);
+    const catalogDim = concept?.domain || dim;
+
+    this.model.data.source.drillupCatalog.then(catalog => {
+      // catalog[catalogDim][foldProp] is a Map: ancestorValue → DataFrame of children
+      const childTable = catalog?.[catalogDim]?.[foldProp];
+      if (!childTable) return;
+
+      for (const clause of candidateClauses) {
+        const ancestorProp = Object.keys(clause).find(k => k !== isness && clause[k]?.$in);
+        const ancestorKeys = clause[ancestorProp]?.$in || [];
+
+        for (const ancestorKey of ancestorKeys) {
+          const childMap = childTable.get(ancestorKey);
+          if (!childMap || !childMap.has(foldValue)) continue;
+
+          // foldValue belongs to this ancestorKey — restructure the $nor
+          const siblings = [...childMap.keys()].filter(k => typeof k !== "symbol" && k !== foldValue);
+
+          runInAction(() => {
+            // 1. Remove ancestorKey from ancestor-gated $nor (other ancestor keys stay)
+            filter.addUsingLimitedStructure({dim, isness, prop: ancestorProp, key: ancestorKey});
+            // 2. Re-exclude siblings at foldProp level (they remain exploded to deeper levels)
+            if (siblings.length > 0) {
+              filter.deleteUsingLimitedStructure({dim, isness, prop: foldProp, key: siblings});
+            }
+            // 3. Remove redundant $or entry for foldValue added by the primary fold
+            //    (the catchall is--<foldProp>:true already makes it visible)
+            filter.deleteUsingLimitedStructure({dim, isness, prop: foldProp, key: foldValue});
+          });
+          return; // processed
+        }
+      }
+    });
+  }
+
   _deselectChildrenOnFold({dim, parentKey, childProp}) {
     this._getChildKeys({dim, parentKey, targetProp: childProp}).then(childKeys => {
       runInAction(() => {
@@ -175,39 +225,42 @@ class MarkerContextmenu extends BaseComponent {
       disableFold(d) {
         const drilldownProps = _this._getDrilldownProps();
         const index = drilldownProps.indexOf(d.prop);
-        return drilldownProps[index - 1] ? false : true;
+        const foldProp = drilldownProps[index - 1];
+        if (!foldProp) return true;
+        const allowFoldTo = _this.ui.allowFoldTo;
+        if (allowFoldTo && !allowFoldTo.includes(foldProp)) return true;
+        return false;
       },
       clickToExplode(d) {
         const dim = _this._getPrimaryDim();
         const prop = d.prop;
-        const drilldownProps = _this._getDrilldownProps();
         const explodeProp = d.explodeProp;
+        const drilldownProps = _this._getDrilldownProps();
+        const propIndex = drilldownProps.indexOf(prop);
+        const explodeIndex = drilldownProps.indexOf(explodeProp);
 
-        const prevProp = drilldownProps[drilldownProps.indexOf(prop) - 1];
-        const nextProp = drilldownProps[drilldownProps.indexOf(prop) + 1];
-        const explodeNextProp = drilldownProps[drilldownProps.indexOf(explodeProp) + 1];
+        // Snapshot which isnesses are currently active in the filter before making changes.
+        // Used to determine which intermediate levels need to be removed without creating
+        // stale $nor entries for levels that aren't even shown.
+        const currentIsnesses = [].concat(_this.model.data.filter.findOutIsnessUsingLimitedStructure({dim}) || []);
 
         _this._transferSelectionOnExplode({dim, parentKey: d[KEY], targetProp: explodeProp});
 
-        if (!prevProp) {
-          _this.model.data.source.drilldown({dim, entity: d[KEY]}).then(drilldown => {
-            runInAction(() => {
-              if (nextProp == explodeProp) {
-                _this.model.data.filter.deleteUsingLimitedStructure({dim, isness: "is--" + explodeNextProp, prop: nextProp, key: drilldown[nextProp]});
-              } else {
-                _this.model.data.filter.deleteUsingLimitedStructure({dim, isness: "is--" + nextProp, prop: nextProp, key: drilldown[nextProp]});
-              }
-
-              _this.model.data.filter.addUsingLimitedStructure({dim, isness: "is--" + explodeProp, prop: nextProp, key: drilldown[nextProp]});
-              _this.model.data.filter.deleteUsingLimitedStructure({dim, isness: "is--" + prop, prop, key: d[KEY]});
-            });
-          });
-        } else {
-          runInAction(() => {
-            _this.model.data.filter.addUsingLimitedStructure({dim, isness: "is--" + explodeProp, prop, key: d[KEY]});
-            _this.model.data.filter.deleteUsingLimitedStructure({dim, isness: "is--" + prop, prop, key: d[KEY]});
-          });
-        }
+        // Compact form always works: every entity carries the full chain of ancestor properties.
+        // Add the target level, then remove every intermediate level (from prop up to, but not
+        // including, explodeProp) that is currently active in the filter. This handles both
+        // single-step and cross-level skips correctly, e.g.:
+        //   region→regso from {is--komun:true}: removes is--komun gated by region key,
+        //   so kommuns of that region disappear alongside the region entity itself.
+        runInAction(() => {
+          _this.model.data.filter.addUsingLimitedStructure({dim, isness: "is--" + explodeProp, prop, key: d[KEY]});
+          for (let i = propIndex; i < explodeIndex; i++) {
+            const isness = "is--" + drilldownProps[i];
+            if (currentIsnesses.includes(isness)) {
+              _this.model.data.filter.deleteUsingLimitedStructure({dim, isness, prop, key: d[KEY]});
+            }
+          }
+        });
       },
       clickToFold(d) {
         const dim = _this._getPrimaryDim();
@@ -219,18 +272,32 @@ class MarkerContextmenu extends BaseComponent {
 
         _this._deselectChildrenOnFold({dim, parentKey: foldValue, childProp: prop});
 
+        // Compact primary fold: symmetric inverse of clickToExplode.
+        // Gate is always foldProp/foldValue (the parent entity's own key).
+        // This correctly finds the $or clause (stored with foldProp as gate) and the
+        // $nor clause (stored with reader-limited dim as gate) without needing a drilldown call.
+        runInAction(() => {
+          _this.model.data.filter.deleteUsingLimitedStructure({dim, isness: "is--" + prop, prop: foldProp, key: foldValue});
+          _this.model.data.filter.addUsingLimitedStructure({dim, isness: "is--" + foldProp, prop: foldProp, key: foldValue});
+        });
+
+        // If folding back is blocked by an ancestor-level $nor (e.g. the fold is within a
+        // group that was exploded at a higher level), restructure that $nor via sibling enumeration.
+        _this._fixAncestorNorOnFold({dim, foldProp, foldValue});
+
+        // Cleanup: remove any deeper-level entries that were individually exploded from
+        // prop-level entities belonging to foldValue. Those entries are gated by prop-level
+        // child keys, so we must enumerate them via drilldown.
         if (nextProp) {
           _this.model.data.source.drilldown({dim, entity: foldValue}).then(drilldown => {
             runInAction(() => {
+              // Remove nextProp-level $or entries (e.g. regsos exploded from kommuns of this region)
               _this.model.data.filter.deleteUsingLimitedStructure({dim, isness: "is--" + nextProp, prop: prop, key: drilldown[prop]});
-              _this.model.data.filter.deleteUsingLimitedStructure({dim, isness: "is--" + prop, prop: prop, key: drilldown[prop]});
-              _this.model.data.filter.addUsingLimitedStructure({dim, isness: "is--" + foldProp, prop: foldProp, key: foldValue});
+              // Undo prop-level $nor entries created when those prop entities were individually exploded
+              // Note: must use addUsingLimitedStructure (not delete) so that the reader-limited lookup
+              // finds and removes the $nor entries rather than creating new ones.
+              _this.model.data.filter.addUsingLimitedStructure({dim, isness: "is--" + prop, prop: prop, key: drilldown[prop]});
             });
-          });
-        } else {
-          runInAction(() => {
-            _this.model.data.filter.deleteUsingLimitedStructure({dim, isness: "is--" + prop, prop: foldProp, key: foldValue});
-            _this.model.data.filter.addUsingLimitedStructure({dim, isness: "is--" + foldProp, prop: foldProp, key: foldValue});
           });
         }
       }
@@ -239,8 +306,10 @@ class MarkerContextmenu extends BaseComponent {
 }
 
 MarkerContextmenu.DEFAULT_UI = {
-  "primaryDim": "",
-  "drilldown": ""
+  "primaryDim": null,
+  "drilldown": null,
+  "allowExplodeTo": [],
+  "allowFoldTo": []
 };
 
 const decorated = decorate(MarkerContextmenu, {
