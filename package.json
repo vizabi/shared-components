@@ -1,6 +1,6 @@
 {
   "name": "@vizabi/shared-components",
-  "version": "1.61.0",
+  "version": "1.62.0",
   "description": "Vizabi shared components",
   "main": "./build/VizabiSharedComponents.js",
   "module": "index.js",
@@ -12,6 +12,8 @@
     "access": "public"
   },
   "scripts": {
+    "test:marker-export": "node --test test/marker-export.test.mjs",
+    "test:dataexport-dialog": "npm run build && node --test test/dataexport-dialog.test.mjs",
     "test:data-export": "node --test test/data-export.test.mjs",
     "test:data-download": "npm run build && node --test test/data-download.test.mjs",
     "prepublishOnly": "npm run build",
@@ -66,6 +68,7 @@
     "bourbon": "^5.1.0",
     "cssnano": "4.1.10",
     "eslint": "^6.6.0",
+    "jsdom": "^26.1.0",
     "postcss": "7.0.27",
     "rollup": "^2.79.1",
     "rollup-plugin-copy": "^3.1.0",

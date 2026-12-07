@@ -1,0 +1,22 @@
+@import "../../../styles/common.scss";
+
+.vzb-tool .vzb-dialogs-dialog[data-dlg="dataexport"] {
+  fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0 0 16px;
+    min-width: 0;
+  }
+  legend { margin-bottom: 6px; font-weight: bold; }
+  label { display: inline-flex; align-items: flex-start; margin-right: 10px; cursor: pointer; }
+  input { flex: none; margin: 3px 6px 0 0; }
+  .vzb-dataexport-variables {
+    label { display: flex; margin: 0 0 10px; }
+    span { display: block; }
+    .vzb-dataexport-encoding { font-weight: bold; }
+    .vzb-dataexport-concept { font-size: 0.9em; line-height: 1.4; overflow-wrap: anywhere; }
+  }
+  button { margin-right: 8px; padding: 5px 12px; cursor: pointer; }
+  button:disabled { cursor: default; opacity: 0.5; }
+  .vzb-dataexport-status { overflow-wrap: anywhere; }
+}

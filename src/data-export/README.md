@@ -3,24 +3,21 @@ Data export without a table
 
 Data export is independent of table presentation:
 
-    Vizabi data frame -> createDataView -> downloadData / serializeData
-                                      -> spreadsheet renderer (spreadsheet only)
+    marker.filterRequired -> createMarkerExportView -> downloadData / serializeData
+                                                   -> spreadsheet renderer
 
 The data view and file serializers have no dependency on D3, CSS, document,
 window, or a table component. Only the download adapter calls the browser's
 file-saving library. A small Download Data dialog in another chart can call:
 
 ```js
-const view = createDataView({
-  dataFrame: chartDataFrame,
-  encodings: [
-    { name: "x", concept: marker.encoding.x.data.concept },
-    { name: "y", concept: marker.encoding.y.data.concept }
-  ],
-  frameConcept: marker.encoding.frame.data.concept,
-  getLabel: row => getDataLabel(row, marker.data.space, marker.encoding.frame.data.concept)
+const view = createMarkerExportView(marker, {
+  encodings: ["label", "x", "y"], // omit to include all defined, unique concepts
+  shape: "wide",                 // or "long"
+  headings: "names",             // or "ids"
+  primaryDim: "geo"
 });
-downloadData(view, "csv", "chart-data");
+downloadData(view, "csv", getDataExportFilename(view));
 ```
 
 No table component, hidden table, preview, or render call is involved.
@@ -31,7 +28,22 @@ browser adapter `src/data-export/download-data.js`.
 `createDataView(options)` accepts an already joined and filtered Vizabi DataFrame.
 The caller supplies the appropriate stage of its chart's existing data pipeline;
 this module does not query data or implement its own entity/time filtering.
-Spreadsheet still passes `marker.dataMapCache` to retain its all-time view.
+`createMarkerExportView` reads core's existing `filterRequired` frame map and
+`frame.domainValues`. This retains data joining, projections, aggregation,
+gap filling, extrapolation, and entity filtering, before trails and single-frame
+playback interpolation. It does not replay those transformations or mutate rows.
+The Data export dialog in More options and spreadsheet's existing download links
+use this same builder and preferences. Spreadsheet keeps its own DOM renderer.
+
+Long output orders columns as primary dimension, label, other dimensions
+alphabetically, frame, then variables alphabetically by encoding ID. Wide output
+uses the same identifier prefix, an extra `variable` column when multiple value
+variables are selected, and one column per core frame. Headings and variable
+cells use concept `name` or IDs, according to the selected mode. A single value
+variable supplies the filename; otherwise the local date and variable count do.
+
+`createDataView` remains available for callers that already supply a DataFrame
+and an explicit low-level column layout.
 
 Options:
 

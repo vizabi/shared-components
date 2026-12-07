@@ -1,5 +1,6 @@
 import { Dialog } from "../dialog";
 import { OptionsButtonList } from "../../buttonlist/optionsbuttonlist/optionsbuttonlist";
+import "../dataexport/dataexport.js";
 
 /*
  * More options dialog
@@ -14,7 +15,7 @@ export class MoreOptions extends Dialog {
       placeholder: ".vzb-dialog-options-buttonlist",
     }];
 
-    const dialogList = moreoptions === true ? popup : moreoptions;
+    const dialogList = [...new Set([...(moreoptions === true ? popup : moreoptions), "dataexport"])];
 
     dialogList.forEach(dlg => {      
       subcomponents.push({
