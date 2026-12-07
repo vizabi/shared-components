@@ -47,7 +47,7 @@ export default {
       }]
     }),
     multiEntry(),
-    resolve(),
+    resolve({ browser: true }),
     (process.env.NODE_ENV === "production" && eslint()),
     commonjs(),
     scss({

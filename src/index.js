@@ -1,5 +1,8 @@
 
 import * as _Icons from "./icons/iconset";
+export { createDataView, getDataLabel, dataViewToRows } from "./data/create-data-view.js";
+export { createDataWorkbook, serializeData } from "./data-export/export-data.js";
+export { downloadData } from "./data-export/download-data.js";
 import * as _Utils from "./utils";
 import {selection} from "d3";
 import * as _LegacyUtils from "./legacy/base/utils";

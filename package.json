@@ -1,6 +1,6 @@
 {
   "name": "@vizabi/shared-components",
-  "version": "1.60.2",
+  "version": "1.61.0",
   "description": "Vizabi shared components",
   "main": "./build/VizabiSharedComponents.js",
   "module": "index.js",
@@ -12,6 +12,8 @@
     "access": "public"
   },
   "scripts": {
+    "test:data-export": "node --test test/data-export.test.mjs",
+    "test:data-download": "npm run build && node --test test/data-download.test.mjs",
     "prepublishOnly": "npm run build",
     "start": "rollup -c",
     "build": "NODE_ENV=production rollup -c",
@@ -45,13 +47,16 @@
   "homepage": "https://github.com/vizabi/@vizabi/shared-components#readme",
   "license": "CC-BY-4.0",
   "dependencies": {
-    "css.escape": "^1.5.1"
+    "css.escape": "^1.5.1",
+    "file-saver": "^1.3.3",
+    "xlsx": "^0.17.0"
   },
   "peerDependencies": {
     "mobx": "^5.15.7",
     "d3": "^6.7.0"
   },
   "devDependencies": {
+    "@vizabi/core": "^1.38.1",
     "@rollup/plugin-commonjs": "^15.0.0",
     "@rollup/plugin-json": "^4.1.0",
     "@rollup/plugin-multi-entry": "^4.0.0",
