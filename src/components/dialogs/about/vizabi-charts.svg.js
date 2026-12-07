@@ -1,3 +1,4 @@
+// Keep this SVG self-contained: clip-path URLs can resolve to unrelated inline SVGs on the page.
 export const VIZABI_CHARTS_LOGO = `
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- Created with Inkscape (http://www.inkscape.org/) -->
@@ -42,13 +43,11 @@ export const VIZABI_CHARTS_LOGO = `
     <path
        id="path13"
        d="m 327.18349,153.0913 c 0,31.088 -25.20133,56.28933 -56.28933,56.28933 -31.088,0 -56.29067,-25.20133 -56.29067,-56.28933 0,-31.088 25.20267,-56.289332 56.29067,-56.289332 31.088,0 56.28933,25.201332 56.28933,56.289332"
-       style="fill:#00926d;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1.33333;stroke-opacity:1"
-       clip-path="url(#clipPath14)" />
+       style="fill:#00926d;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1.33333;stroke-opacity:1" />
     <path
        id="path15"
        d="m 156.49989,109.0861 c 0,22.77733 -18.464,41.24133 -41.24,41.24133 -22.777332,0 -41.241331,-18.464 -41.241331,-41.24133 0,-22.777333 18.463999,-41.239999 41.241331,-41.239999 22.776,0 41.24,18.462666 41.24,41.239999"
-       style="fill:#00926d;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1.33333;stroke-opacity:1"
-       clip-path="url(#clipPath16)" />
+       style="fill:#00926d;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1.33333;stroke-opacity:1" />
     <path
        style="fill:#00926d;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1.33333;stroke-opacity:1"
        d="m 197.42912,94.212891 c -11.47663,0 -22.48304,1.999647 -32.70899,5.642577 0.55734,2.993332 0.86133,6.076522 0.86133,9.228512 0,27.75064 -22.57501,50.32227 -50.32031,50.32227 -3.24667,0 -6.41876,-0.32144 -9.4961,-0.91211 -3.75148,10.35949 -5.804688,21.53311 -5.804688,33.1875 0,53.82923 43.638198,97.46875 97.468758,97.46875 45.81894,0 84.2337,-31.62553 94.6582,-74.23242 -6.65065,2.28666 -13.77604,3.54492 -21.19336,3.54492 -36.04659,0 -65.36914,-29.3205 -65.36914,-65.37109 0,-21.50608 10.43788,-40.61183 26.50781,-52.53321 -10.75626,-4.0872 -22.41363,-6.345699 -34.60351,-6.345699 z m -91.66407,64.281249 c 0.12814,-0.35385 0.26422,-0.70279 0.39648,-1.05469 -0.132,0.35178 -0.2684,0.701 -0.39648,1.05469 z m 58.95508,-58.638672 c -0.63998,0.227992 -1.27446,0.466122 -1.9082,0.707032 0.63329,-0.24124 1.26845,-0.47909 1.9082,-0.707032 z"
@@ -56,18 +55,15 @@ export const VIZABI_CHARTS_LOGO = `
     <path
        id="path5"
        d="m 83.468029,226.24823 c 0,9.03867 -7.326666,16.36533 -16.365333,16.36533 -9.038666,0 -16.366666,-7.32666 -16.366666,-16.36533 0,-9.03733 7.328,-16.36533 16.366666,-16.36533 9.038667,0 16.365333,7.328 16.365333,16.36533"
-       style="fill:#00926d;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1.33333;stroke-opacity:1"
-       clip-path="url(#clipPath6)" />
+       style="fill:#00926d;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1.33333;stroke-opacity:1" />
     <path
        id="path7"
        d="m 255.98562,41.551039 c 0,17.293333 -14.01867,31.313333 -31.31333,31.313333 -17.29334,0 -31.31334,-14.02 -31.31334,-31.313333 0,-17.294666 14.02,-31.313333 31.31334,-31.313333 17.29466,0 31.31333,14.018667 31.31333,31.313333"
-       style="fill:#00926d;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1.33333;stroke-opacity:1"
-       clip-path="url(#clipPath8)" />
+       style="fill:#00926d;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1.33333;stroke-opacity:1" />
     <path
        id="path9"
        d="m 367.72256,184.09717 c 0,8.244 -6.684,14.92667 -14.92667,14.92667 -8.244,0 -14.92666,-6.68267 -14.92666,-14.92667 0,-8.244 6.68266,-14.92533 14.92666,-14.92533 8.24267,0 14.92667,6.68133 14.92667,14.92533"
-       style="fill:#00926d;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1.33333;stroke-opacity:1"
-       clip-path="url(#clipPath10)" />
+       style="fill:#00926d;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1.33333;stroke-opacity:1" />
   </g>
   <path
      style="fill:#00926d;fill-opacity:1;stroke:none"
@@ -81,7 +77,6 @@ export const VIZABI_CHARTS_LOGO = `
      id="g1">
     <path
        id="path15-5"
-       clip-path="url(#clipPath16)"
        style="fill:#00926d;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0.830692;stroke-opacity:1"
        d="m 47.495768,298.01483 c -14.190716,0 -25.693353,11.50263 -25.693353,25.69336 0,14.19072 11.502637,25.69336 25.693353,25.69336 14.1899,0 25.69336,-11.50264 25.69336,-25.69336 0,-14.19073 -11.50346,-25.69336 -25.69336,-25.69336 z m -9.177728,10.48437 26.230468,16.18164 -26.230468,14.25 z" />
     <rect
@@ -94,8 +89,7 @@ export const VIZABI_CHARTS_LOGO = `
     <path
        id="path9-3"
        d="m 787.2843,323.70748 c 0,6.68274 -5.41818,12.09983 -12.09984,12.09983 -6.68274,0 -12.09983,-5.41709 -12.09983,-12.09983 0,-6.68274 5.41709,-12.09875 12.09983,-12.09875 6.68166,0 12.09984,5.41601 12.09984,12.09875"
-       style="fill:#00926d;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1.08082;stroke-opacity:1"
-       clip-path="url(#clipPath10)" />
+       style="fill:#00926d;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1.08082;stroke-opacity:1" />
   </g>
   <path
      style="font-size:47.7402px;font-family:'Arial Rounded MT Bold';-inkscape-font-specification:'Arial Rounded MT Bold, Normal';text-align:center;letter-spacing:1.37712px;text-anchor:middle;fill:#00926d;stroke:#ffffff;stroke-width:1.14576;paint-order:stroke markers fill"
